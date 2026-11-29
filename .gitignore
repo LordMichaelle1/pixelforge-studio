@@ -47,3 +47,6 @@ yarn-error.log
 # Private working notes (interview prep, copied provider docs): never publish
 /PLAN.md
 /docs/
+
+# Browser test failure screenshots
+/tests/Browser/Screenshots

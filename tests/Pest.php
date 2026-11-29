@@ -25,6 +25,11 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+// Real pages in Chromium (Playwright), served in this process, so Http::fake and the database are shared.
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in('Browser');
+
 // Real concurrent transactions need committed rows that other connections can see, so no wrapping transaction.
 pest()->extend(TestCase::class)
     ->use(DatabaseTruncation::class)

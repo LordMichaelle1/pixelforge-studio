@@ -50,7 +50,7 @@ jobs:
         with:
           php-version: '8.5'
           tools: composer:v2
-          extensions: pdo_pgsql
+          extensions: pdo_pgsql, sockets
           coverage: none
 
       - name: Setup Node
@@ -63,6 +63,10 @@ jobs:
         run: |
           composer install --no-interaction --prefer-dist --no-progress
           npm ci
+
+      # Pest's browser tests drive real pages through Playwright.
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
 
       - name: Prepare environment
         run: |

@@ -91,7 +91,7 @@ Pixelforge bills a generation on the UTC day it completed, so each succeeded gen
 
 ## Running it locally
 
-Requirements: PHP 8.3+ (CI runs 8.5), Node 22+ (CI runs 24), Docker for Postgres and Redis.
+Requirements: PHP 8.4+ (CI runs 8.5), Node 22+ (CI runs 24), Docker for Postgres and Redis. The browser tests also need Chromium: `npx playwright install chromium`.
 
 ```bash
 cp .env.example .env
@@ -117,6 +117,7 @@ Around 400 Pest tests on real Postgres (CHECK constraints, row locks and the app
 - The docs examples are reproduced to the nanodollar.
 - Parallel tests fork real processes for racing submissions, duplicate webhooks, and a webhook racing the poller.
 - An end-to-end test buys credits, prices, submits, lets the queued job reach a faked Pixelforge, delivers a signed webhook, and checks that History and the balance show exactly the charge.
+- Three browser tests (Pest with Playwright) drive the real pages in Chromium: the price appears before submitting and an unaffordable generation is blocked with the reason; a submitted generation turns Ready on History by itself, with the actual charge and the new balance; a rejected prompt shows Pixelforge's reason and charges nothing.
 
 ## Where things live
 
