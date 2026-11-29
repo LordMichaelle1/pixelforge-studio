@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\CreditPurchaseController;
 use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\GenerationController;
@@ -19,6 +20,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('generations.estimate');
 
     Route::post('credits', [CreditPurchaseController::class, 'store'])->name('credits.store');
+
+    Route::get('admin/report', ReportController::class)
+        ->middleware('can:view-admin-report')
+        ->name('admin.report');
 });
 
 require __DIR__.'/settings.php';

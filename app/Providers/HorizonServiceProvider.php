@@ -23,7 +23,7 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      */
     protected function gate(): void
     {
-        Gate::define('viewHorizon', fn (?User $user = null) => $user !== null
-            && in_array($user->email, config('pixelforge.admin_emails'), true));
+        // The same operators who can open the admin report.
+        Gate::define('viewHorizon', fn (?User $user = null) => $user?->isAdmin() === true);
     }
 }

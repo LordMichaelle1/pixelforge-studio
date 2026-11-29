@@ -73,4 +73,9 @@ Limits are per account, not per key (60 requests a minute, 3 running generations
 
 4. Resend an old event from the Pixelforge dashboard. It should get a 2xx, and neither the generation nor the balance should change.
 5. `php artisan ledger:verify` reports every balance matching its ledger.
-6. Leave these generations in place for the reviewers to compare against Pixelforge's records.
+6. Open `/admin/report` (see below) and check the comparison panel says every day matches Pixelforge, or run `php artisan pixelforge:reconcile-usage`.
+7. Leave these generations in place for the reviewers to compare against Pixelforge's records.
+
+## 5. Reviewer access
+
+Run `php artisan admin:create reviewer@example.com` (any address you choose) from the Cloud console. It prints a random password once. Send that login with the application, never in the repository: the README and the app are both public.

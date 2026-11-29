@@ -11,6 +11,9 @@ Live app: _added at deploy_. To try it, register any account and use Buy credits
 - The Generate page shows a live price while you type: "Up to $0.4674" (what will be reserved), "As low as", a token breakdown, and your balance before and after. If you can't cover the maximum, Generate is disabled and the page says why.
 - History lists every generation with its estimate and what it actually cost. It updates on its own while anything is still running and tells you when each one finishes.
 - Every account has a balance, topped up with a fake Buy credits button ($5, $10, $25).
+- The admin report, for operators, shows credit spend, provider cost and profit for each UTC day and user, with day and grand totals. Next to it, the same days from Pixelforge's `GET /v1/usage` are compared with my own records: count, every token type and the exact 9-place cost, flagged per day if anything differs.
+
+Admin access goes to accounts flagged with `php artisan admin:create <email>` (it creates the account with a random password printed once, or promotes an existing one) or listed in `ADMIN_EMAILS`. Reviewer credentials are sent with the submission, not stored here.
 
 ## How the money works
 
@@ -72,6 +75,10 @@ A sweeper runs every minute:
 - it fails anything Pixelforge never confirmed within an hour, returning the reserve
 
 Each run is capped so it leaves most of the request budget for new submissions.
+
+### Matching Pixelforge's usage report
+
+Pixelforge bills a generation on the UTC day it completed, so each succeeded generation stores `billed_on` from the provider's `completed_at`, plus its four token counts and the exact provider cost. Grouping by `billed_on` reproduces Pixelforge's daily rows, and `php artisan pixelforge:reconcile-usage` does the same check from the command line, exiting non-zero on any difference. A mismatch is shown, never auto-corrected: the likely cause (a generation Pixelforge completed after I had given up on it) needs a person to look.
 
 ## Decisions and trade-offs
 

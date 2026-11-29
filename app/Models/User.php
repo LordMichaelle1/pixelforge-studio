@@ -55,6 +55,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Operators: flagged in the database (php artisan admin:create) or listed in ADMIN_EMAILS.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->is_admin || in_array($this->email, (array) config('pixelforge.admin_emails'), true);
+    }
+
+    /**
      * The balance as stored right now. Every ledger write moves it in SQL, so a User loaded earlier
      * in the request (the authenticated one, say) may hold an older value.
      */

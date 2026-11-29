@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Pixelforge\PixelforgeClient;
 use App\Pixelforge\Signature;
 use Carbon\CarbonImmutable;
@@ -12,6 +13,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -43,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->trustLoadBalancer();
+
+        Gate::define('view-admin-report', fn (User $user): bool => $user->isAdmin());
 
         // Locally there is no public URL for webhooks, so the every-minute sweeper is what finishes
         // generations. Run the scheduler alongside the server, Horizon and Vite in `composer dev`.

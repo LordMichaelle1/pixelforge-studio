@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ApplyProviderSnapshot;
 use App\Actions\CreateGeneration;
 use App\Billing\Ledger;
 use App\Enums\ImageQuality;
@@ -7,8 +8,10 @@ use App\Enums\ImageSize;
 use App\Models\Generation;
 use App\Models\User;
 use App\Money\Usd;
+use App\Pixelforge\Data\GenerationData;
 use App\Pixelforge\Data\PricingData;
 use App\Pixelforge\Signature;
+use Carbon\CarbonPeriod;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -276,4 +279,36 @@ function withQueueFaked(Closure $callback): mixed
     } finally {
         Queue::swap($real);
     }
+}
+
+/**
+ * A GET /v1/usage response with one row per given day (missing keys default to zero).
+ *
+ * @param  array<string, array<string, int|string>>  $days  date => partial usage row
+ * @return array<string, mixed>
+ */
+function usagePayload(string $from, string $to, array $days = []): array
+{
+    $zero = ['generations' => 0, 'input_text_tokens' => 0, 'input_image_tokens' => 0, 'output_tokens' => 0, 'reasoning_tokens' => 0, 'cost_usd' => '0.000000000'];
+    $rows = [];
+
+    foreach (CarbonPeriod::create($from, $to) as $date) {
+        $rows[] = ['date' => $date->toDateString(), ...$zero, ...($days[$date->toDateString()] ?? [])];
+    }
+
+    return ['object' => 'usage', 'start_date' => $from, 'end_date' => $to, 'data' => $rows, 'total' => $zero];
+}
+
+/**
+ * Settles a generation as the docs succeeded example (provider cost 0.305510000, charge 0.381887500),
+ * completed at the given UTC time.
+ */
+function succeedAt(Generation $generation, string $completedAt): void
+{
+    app(ApplyProviderSnapshot::class)->handle(GenerationData::fromArray(succeededPayload([
+        'id' => 'gen_'.$generation->id,
+        'metadata' => ['generation_id' => $generation->uuid],
+        'completed_at' => $completedAt,
+        'image_url_expires_at' => now()->addDay()->toIso8601ZuluString(),
+    ])), 'webhook');
 }

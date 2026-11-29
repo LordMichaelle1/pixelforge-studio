@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { History, Sparkles } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { ChartColumn, History, Sparkles } from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -13,13 +14,20 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { report } from '@/routes/admin';
 import { create, index } from '@/routes/generations';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const page = usePage();
+
+// The admin report link only shows for operators; the route is gated on the server either way.
+const mainNavItems = computed<NavItem[]>(() => [
     { title: 'Generate', href: create(), icon: Sparkles },
     { title: 'History', href: index(), icon: History },
-];
+    ...(page.props.auth.can.viewAdminReport
+        ? [{ title: 'Admin report', href: report(), icon: ChartColumn }]
+        : []),
+]);
 </script>
 
 <template>

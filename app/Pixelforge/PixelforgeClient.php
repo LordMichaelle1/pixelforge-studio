@@ -6,6 +6,8 @@ use App\Models\Generation;
 use App\Pixelforge\Data\CreatedGeneration;
 use App\Pixelforge\Data\GenerationData;
 use App\Pixelforge\Data\PricingData;
+use App\Pixelforge\Data\UsageReport;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\PendingRequest;
@@ -69,6 +71,19 @@ final class PixelforgeClient
     public function getGeneration(string $providerId): GenerationData
     {
         return GenerationData::fromArray($this->json($this->authenticated()->get('generations/'.rawurlencode($providerId))));
+    }
+
+    /**
+     * What Pixelforge billed this key per UTC day, both dates inclusive (at most 92 days).
+     *
+     * @throws ConnectionException|PixelforgeApiException|InvalidProviderResponse
+     */
+    public function usage(CarbonImmutable $from, CarbonImmutable $to): UsageReport
+    {
+        return UsageReport::fromArray($this->json($this->authenticated()->get('usage', [
+            'start_date' => $from->toDateString(),
+            'end_date' => $to->toDateString(),
+        ])));
     }
 
     /**

@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'can' => ['viewAdminReport' => $request->user()?->can('view-admin-report') ?? false],
             ],
             // Shared so the header balance updates on every visit and every poll. A string of nanodollars,
             // so JavaScript never rounds it.
