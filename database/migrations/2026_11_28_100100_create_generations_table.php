@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             // Ours, made by the browser: the form's double-submit token, the provider Idempotency-Key and metadata.generation_id.
             $table->uuid()->unique();
-            // Money history outlives the account, so a user with generations can't be hard deleted.
+            // Money history outlives the account: deleting an account anonymises the user row instead (AnonymiseUser).
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
 
             $table->text('prompt');

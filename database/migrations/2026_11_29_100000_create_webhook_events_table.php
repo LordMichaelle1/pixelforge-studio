@@ -18,7 +18,8 @@ return new class extends Migration
             $table->string('type');
             $table->string('provider_generation_id')->nullable()->index();
             $table->unsignedSmallInteger('delivery_attempt')->nullable();
-            // The raw signed bytes, exactly as received.
+            // The raw signed bytes, exactly as received. If the owner deletes their account, the prompt and image
+            // fields inside are blanked (WebhookPayloadRedactor).
             $table->text('payload');
             $table->timestampTz('received_at');
             $table->timestampTz('processed_at')->nullable();

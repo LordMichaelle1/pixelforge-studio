@@ -27,6 +27,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property int $balance_nano available credit in nanodollars, holds already deducted
  * @property bool $is_admin
+ * @property Carbon|null $anonymised_at set when the owner deleted the account; the row stays for the money history
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -51,6 +52,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'two_factor_confirmed_at' => 'datetime',
             'balance_nano' => 'integer',
             'is_admin' => 'boolean',
+            'anonymised_at' => 'datetime',
         ];
     }
 

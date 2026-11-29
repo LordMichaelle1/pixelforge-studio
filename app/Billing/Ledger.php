@@ -2,6 +2,7 @@
 
 namespace App\Billing;
 
+use App\Accounts\AccountClosed;
 use App\Enums\LedgerEntryType;
 use App\Models\Generation;
 use App\Models\LedgerEntry;
@@ -62,14 +63,20 @@ final class Ledger
      * Reserves the generation's hold_nano (the estimate's maximum) from its owner's balance.
      *
      * @throws InsufficientCredits when the balance doesn't cover the hold; nothing is written
+     * @throws AccountClosed when the owner deleted their account while this request was running
      */
     public function hold(Generation $generation): void
     {
         DB::transaction(function () use ($generation): void {
             $affordable = DB::table('users')
                 ->where('id', $generation->user_id)
+                ->whereNull('anonymised_at')
                 ->where('balance_nano', '>=', $generation->hold_nano)
                 ->decrement('balance_nano', $generation->hold_nano);
+
+            if ($affordable === 0 && DB::table('users')->where('id', $generation->user_id)->whereNotNull('anonymised_at')->exists()) {
+                throw new AccountClosed;
+            }
 
             if ($affordable === 0) {
                 throw new InsufficientCredits(Usd::nano($generation->hold_nano), $this->balanceOf($generation->user_id));

@@ -119,7 +119,8 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('home'));
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        // Anonymised rather than deleted; see tests/Feature/Accounts/AnonymiseUserTest.php.
+        $this->assertNotNull($user->fresh()->anonymised_at);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

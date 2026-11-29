@@ -2,12 +2,15 @@
 
 namespace App\Jobs;
 
+use App\Accounts\WebhookPayloadRedactor;
 use App\Actions\ApplyProviderSnapshot;
 use App\Enums\WebhookOutcome;
+use App\Models\Generation;
 use App\Models\WebhookEvent;
 use App\Pixelforge\Data\GenerationData;
 use App\Pixelforge\InvalidProviderResponse;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -51,8 +54,23 @@ final class ProcessWebhookEvent implements ShouldQueue
             $event->forceFill([
                 'outcome' => $this->apply($event, $apply),
                 'processed_at' => now(),
-            ])->save();
+            ]);
+
+            // A late redelivery for a deleted account still carries the prompt. Don't keep it.
+            if ($this->ownerDeletedTheirAccount($event)) {
+                $event->payload = WebhookPayloadRedactor::redact($event->payload);
+            }
+
+            $event->save();
         });
+    }
+
+    private function ownerDeletedTheirAccount(WebhookEvent $event): bool
+    {
+        return $event->provider_generation_id !== null && Generation::query()
+            ->where('provider_id', $event->provider_generation_id)
+            ->whereHas('user', fn (Builder $user) => $user->whereNotNull('anonymised_at'))
+            ->exists();
     }
 
     private function apply(WebhookEvent $event, ApplyProviderSnapshot $apply): WebhookOutcome

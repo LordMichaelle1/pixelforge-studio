@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Accounts\AccountClosed;
 use App\Actions\CreateGeneration;
 use App\Billing\IdempotencyKeyReused;
 use App\Billing\InsufficientCredits;
@@ -82,6 +83,8 @@ final class GenerationController extends Controller
             ]);
         } catch (IdempotencyKeyReused) {
             throw ValidationException::withMessages(['uuid' => 'This form was already used. Reload the page to start a new generation.']);
+        } catch (AccountClosed) {
+            abort(403, 'This account has been deleted.');
         } catch (PricingUnavailable) {
             Inertia::flash('toast', ['type' => 'error', 'message' => 'Pixelforge pricing is unavailable right now. Please try again shortly.']);
 
