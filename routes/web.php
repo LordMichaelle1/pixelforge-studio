@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome', ['markupBps' => (int) config('pixelforge.markup_bps')])->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware('auth')->group(function () {
     // Fortify sends people to "dashboard" after login; the app's home is the Generate page.
     Route::redirect('dashboard', 'generate')->name('dashboard');
 
