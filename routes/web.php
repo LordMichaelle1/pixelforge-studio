@@ -6,7 +6,7 @@ use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\GenerationController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::inertia('/', 'Welcome', ['markupBps' => (int) config('pixelforge.markup_bps')])->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Fortify sends people to "dashboard" after login; the app's home is the Generate page.
