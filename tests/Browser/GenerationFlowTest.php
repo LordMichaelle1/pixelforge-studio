@@ -53,7 +53,10 @@ it('takes a generation from the form to a charged image in history', function ()
         ->click('main button[type="submit"]')
         ->assertPathIs('/generations')
         ->assertSee('Generation submitted. Up to $0.4483 is reserved until it finishes.')
-        ->assertSee('Queued');
+        ->assertSee('Queued')
+        ->assertSee('Estimated')
+        ->assertSee('$0.3387 to $0.4483')
+        ->assertSee('Reserved');
 
     // Pixelforge finishes it; History notices on its next poll.
     $generation = $user->generations()->sole();
@@ -63,14 +66,16 @@ it('takes a generation from the form to a charged image in history', function ()
         'image_url_expires_at' => now()->addDay()->toIso8601ZuluString(),
     ])), 'webhook');
 
+    // The card keeps the estimate it was quoted next to what it actually cost.
     $page->assertSee('Ready')
         ->assertSee('Charged')
+        ->assertSee('$0.3387 to $0.4483')
+        ->assertDontSee('Reserved')
         ->assertSee('Image ready. Charged $0.3819.')
         ->assertSee('$0.6181') // header balance: 1.00 - 0.381887500, rounded down
         ->assertDontSee('Open full size')
         ->click('button[aria-label="View the full image"]')
         ->assertSee('Open full size')
-        ->assertSee('$0.3387 to $0.4483') // the estimate it was quoted, next to the actual charge
         ->keys('[role="dialog"]', 'Escape')
         ->assertDontSee('Open full size')
         ->assertNoJavaScriptErrors();
@@ -91,6 +96,8 @@ it('explains a rejected prompt and charges nothing', function () {
         ->assertSee('Failed')
         ->assertSee('The prompt was rejected.')
         ->assertSee('You were not charged.')
+        ->assertSee('Estimated')
+        ->assertSee('Not charged')
         ->assertSee('Try again')
         ->assertSee('$1.0000')
         ->assertNoJavaScriptErrors();

@@ -77,18 +77,34 @@ const previewOpen = ref(false);
             <p class="text-muted-foreground">You were not charged.</p>
         </div>
 
-        <div
-            class="mt-auto flex items-center justify-between border-t pt-3 text-sm"
-        >
-            <span class="text-muted-foreground">{{
-                generation.costLabel
-            }}</span>
-            <span
-                class="font-medium tabular-nums"
-                :title="generation.costExact"
-                >{{ generation.costValue }}</span
-            >
-        </div>
+        <dl class="mt-auto grid gap-1.5 border-t pt-3 text-sm">
+            <div class="flex items-center justify-between gap-4">
+                <dt class="text-muted-foreground">Estimated</dt>
+                <dd class="text-muted-foreground tabular-nums">
+                    {{ generation.estimateRange }}
+                </dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+                <dt class="text-muted-foreground">
+                    {{ generation.costLabel }}
+                </dt>
+                <Transition
+                    mode="out-in"
+                    enter-from-class="opacity-0 translate-y-1"
+                    leave-to-class="opacity-0 -translate-y-1"
+                    enter-active-class="transition-all duration-200"
+                    leave-active-class="transition-all duration-150"
+                >
+                    <dd
+                        :key="generation.costValue"
+                        class="font-medium tabular-nums"
+                        :title="generation.costExact"
+                    >
+                        {{ generation.costValue }}
+                    </dd>
+                </Transition>
+            </div>
+        </dl>
 
         <Button v-if="generation.retryUrl" variant="outline" size="sm" as-child>
             <Link :href="generation.retryUrl">

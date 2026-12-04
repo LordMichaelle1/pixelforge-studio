@@ -91,7 +91,7 @@ function cost(
     }
 
     return {
-        costLabel: 'Up to',
+        costLabel: 'Reserved',
         costValue: formatUsd(generation.estimated_charge_max_nano),
         costExact: `${formatUsdExact(generation.estimated_charge_max_nano)} reserved until it finishes`,
     };
