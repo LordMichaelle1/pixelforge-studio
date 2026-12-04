@@ -1,19 +1,40 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { RotateCcw } from '@lucide/vue';
+import { ref } from 'vue';
 import GenerationImage from '@/components/generations/GenerationImage.vue';
+import GenerationPreviewDialog from '@/components/generations/GenerationPreviewDialog.vue';
 import StatusBadge from '@/components/generations/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import type { GenerationView } from '@/services/generation.service';
 
 defineProps<{ generation: GenerationView }>();
+
+const previewOpen = ref(false);
 </script>
 
 <template>
     <article
-        class="grid gap-3 rounded-xl border bg-card p-3 shadow-xs transition-shadow hover:shadow-md"
+        class="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-xs transition-shadow hover:shadow-md"
     >
+        <button
+            v-if="generation.imageUrl"
+            type="button"
+            class="group cursor-zoom-in rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+            aria-label="View the full image"
+            @click="previewOpen = true"
+        >
+            <GenerationImage
+                :url="generation.imageUrl"
+                :alt="generation.prompt"
+                :live="generation.live"
+                :failed="generation.failed"
+                :note="generation.imageNote"
+                zoomable
+            />
+        </button>
         <GenerationImage
+            v-else
             :url="generation.imageUrl"
             :alt="generation.prompt"
             :live="generation.live"
@@ -34,7 +55,10 @@ defineProps<{ generation: GenerationView }>();
             </time>
         </div>
 
-        <p class="line-clamp-2 text-sm" :title="generation.prompt">
+        <p
+            class="line-clamp-2 text-sm [overflow-wrap:anywhere]"
+            :title="generation.prompt"
+        >
             {{ generation.prompt }}
         </p>
         <p class="text-xs text-muted-foreground">{{ generation.meta }}</p>
@@ -72,5 +96,11 @@ defineProps<{ generation: GenerationView }>();
                 Try again
             </Link>
         </Button>
+
+        <GenerationPreviewDialog
+            v-if="generation.imageUrl"
+            v-model:open="previewOpen"
+            :generation="generation"
+        />
     </article>
 </template>

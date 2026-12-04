@@ -8,6 +8,8 @@ defineProps<{
     live: boolean;
     failed: boolean;
     note: string | null;
+    /** Adds a hover zoom when the card opens a preview on click. */
+    zoomable?: boolean;
 }>();
 
 const loaded = ref(false);
@@ -22,8 +24,11 @@ const loaded = ref(false);
             :src="url"
             :alt="alt"
             loading="lazy"
-            class="absolute inset-0 size-full object-cover"
-            :class="loaded ? 'animate-image-in' : 'opacity-0'"
+            class="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out motion-reduce:transition-none"
+            :class="[
+                loaded ? 'animate-image-in' : 'opacity-0',
+                { 'group-hover:scale-[1.03]': zoomable },
+            ]"
             @load="loaded = true"
         />
 

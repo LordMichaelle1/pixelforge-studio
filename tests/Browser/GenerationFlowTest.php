@@ -67,6 +67,12 @@ it('takes a generation from the form to a charged image in history', function ()
         ->assertSee('Charged')
         ->assertSee('Image ready. Charged $0.3819.')
         ->assertSee('$0.6181') // header balance: 1.00 - 0.381887500, rounded down
+        ->assertDontSee('Open full size')
+        ->click('button[aria-label="View the full image"]')
+        ->assertSee('Open full size')
+        ->assertSee('$0.3387 to $0.4483') // the estimate it was quoted, next to the actual charge
+        ->keys('[role="dialog"]', 'Escape')
+        ->assertDontSee('Open full size')
         ->assertNoJavaScriptErrors();
 });
 

@@ -17,6 +17,8 @@ export interface GenerationView {
     costLabel: string;
     costValue: string;
     costExact: string;
+    /** "$0.0582 to $0.0864", what the form quoted before submitting. */
+    estimateRange: string;
     imageUrl: string | null;
     imageNote: string | null;
     failed: boolean;
@@ -127,6 +129,7 @@ export function toGenerationView(generation: Generation): GenerationView {
         tone: status.tone,
         live: !generation.finished,
         ...cost(generation),
+        estimateRange: `${formatUsd(generation.estimated_charge_min_nano)} to ${formatUsd(generation.estimated_charge_max_nano)}`,
         imageUrl: generation.image_url,
         imageNote: imageNote(generation),
         failed: generation.status === 'failed',
