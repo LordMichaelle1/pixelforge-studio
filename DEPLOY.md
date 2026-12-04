@@ -11,7 +11,7 @@ Limits are per account, not per key (60 requests a minute, 3 running generations
 ## 2. Create the app
 
 1. New application from the GitHub repository, `main` branch, PHP 8.4 or newer.
-2. Attach a Postgres database and a Laravel KV Store (Redis compatible). Cloud injects the `DB_*` and `REDIS_*` variables.
+2. Attach a Postgres database (Serverless Postgres works) and a Laravel Valkey cache (Redis compatible; Cloud lists it under caches, not as "KV Store"). Cloud injects the `DB_*` and `REDIS_*` variables.
 3. Set these environment variables:
 
     | Variable                    | Value                                             |
@@ -39,16 +39,19 @@ Limits are per account, not per key (60 requests a minute, 3 running generations
 
     ```bash
     php artisan migrate --force
-    php artisan optimize
     ```
+
+    Leave out `php artisan optimize`. Cloud handles caching on deploy and flags that command as not following best practice.
 
     Every migration is additive. Never run `migrate:fresh` against production (the app also refuses destructive database commands when `APP_ENV=production`).
 
-6. Background processes:
-    - a worker running `php artisan horizon` (it covers the `webhooks`, `provider` and `default` queues)
-    - the scheduler turned on (`generations:sync-stale` every minute, `webhooks:retry-unprocessed` every 5 minutes)
+6. Background processes, all in the app cluster's settings:
+    - a custom background process running `php artisan horizon` (it covers the `webhooks`, `provider` and `default` queues). Separate worker clusters need the Growth plan; on Starter the process runs alongside the web app.
+    - the Scheduler toggle turned on (`generations:sync-stale` every minute, `webhooks:retry-unprocessed` every 5 minutes)
 
-    Workers must load new code after each deploy. If Cloud doesn't restart them for you, add `php artisan horizon:terminate` to the deploy commands.
+    Each deploy starts new instances, so the worker loads new code without `horizon:terminate`.
+
+    If scale to zero is on, the app sleeps after a few idle minutes. Incoming requests and webhooks wake it, and so does the scheduler while its toggle is on, which keeps the app awake for most of the day. Check Current spend a day after deploying and decide whether that trade is worth it.
 
 ## 3. Connect the webhook
 

@@ -4,7 +4,7 @@ An image generation app on top of the Pixelforge API. You write a prompt, see wh
 
 Laravel 13, Inertia v3 with Vue 3 and TypeScript, Postgres, Redis with Horizon.
 
-Live app: _added at deploy_. To try it, register any account and use Buy credits in the header. No payment is taken.
+Live app: <https://pixelforge-studio-production-bzkh6x.laravel.cloud/>. To try it, register any account and use Buy credits in the header. No payment is taken.
 
 ## What it does
 
