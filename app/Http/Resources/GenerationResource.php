@@ -45,9 +45,12 @@ final class GenerationResource extends JsonResource
 
     private function failureMessage(): string
     {
-        // Pixelforge's own wording is the most specific reason for a rejected prompt.
+        // Pixelforge's own wording is the most specific reason for a rejected prompt. Its "You were not
+        // charged" sentence is dropped because the card always says that itself.
         if ($this->failure_code === FailureCode::ContentPolicyViolation->value && $this->failure_message !== null) {
-            return $this->failure_message;
+            $reason = trim((string) preg_replace('/\s*You were not charged\.?/i', '', $this->failure_message));
+
+            return $reason !== '' ? $reason : FailureCode::ContentPolicyViolation->message();
         }
 
         return FailureCode::messageFor($this->failure_code);

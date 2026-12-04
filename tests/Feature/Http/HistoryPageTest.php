@@ -68,6 +68,8 @@ it('explains failures in plain words', function (string $code, ?string $provider
             ->where('generations.data.0.charge_nano', null)));
 })->with([
     'blocked prompt keeps Pixelforge\'s wording' => ['content_policy_violation', 'The prompt was rejected.', 'The prompt was rejected.'],
+    'blocked prompt drops Pixelforge\'s own not-charged line' => ['content_policy_violation', 'Your prompt was rejected by our content policy. You were not charged.', 'Your prompt was rejected by our content policy.'],
+    'blocked prompt with nothing else to say' => ['content_policy_violation', 'You were not charged.', 'Pixelforge rejected this prompt. Try rewording it.'],
     'overloaded' => ['provider_unavailable', null, 'Pixelforge is overloaded right now. Try again in a few minutes.'],
     'daily quota' => ['daily_limit_reached', null, "Pixelforge's daily limit is used up. Try again after midnight UTC."],
     'a code we have never seen' => ['brand_new_code', null, 'The generation failed.'],
